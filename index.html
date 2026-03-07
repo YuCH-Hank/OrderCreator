@@ -443,13 +443,13 @@
         <table>
           <thead>
             <tr>
-              <th style="width: 80px">項次</th>
-              <th>品名</th>
-              <th style="width: 110px">數量</th>
-              <th style="width: 110px">單位</th>
-              <th>備註</th>
-              <th style="width: 110px">紅字</th>
-              <th class="row-actions">操作</th>
+              <th style="width: 80px">項<br>次</th>
+              <th>品<br>名</th>
+              <th style="width: 110px">數<br>量</th>
+              <th style="width: 110px">單<br>位</th>
+              <th>備<br>註</th>
+              <th style="width: 110px"></th>
+              <th class="row-actions"></th>
             </tr>
           </thead>
 
@@ -557,7 +557,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "secondary toggle-red-btn";
-        button.textContent = isActive ? "已啟用" : "紅字";
+        button.textContent = isActive ? "紅" : "黑";
         updateToggleButtonStyle(button, isActive);
         button.onclick = () => {
           const tr = button.closest("tr");
@@ -571,7 +571,7 @@
 
       function updateToggleButtonStyle(button, isActive) {
         button.classList.toggle("is-active", isActive);
-        button.textContent = isActive ? "已啟用" : "紅字";
+        button.textContent = isActive ? "紅" : "黑";
       }
 
       function createRow(index, rowData = {}) {
