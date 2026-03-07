@@ -243,6 +243,7 @@
         padding: 4px 2px;
         font-size: 20px;
         vertical-align: middle;
+        border: 1px solid #ffffff;
       }
 
       .sheet-meta .left {
@@ -843,7 +844,7 @@
 
           const { jsPDF } = window.jspdf;
           const pdf = new jsPDF({
-            orientation: "landscape",
+            orientation: "portrait",
             unit: "mm",
             format: "a4",
           });
@@ -867,7 +868,7 @@
           const y = (pageHeight - renderHeight) / 2;
 
           const imgData = canvas.toDataURL("image/png");
-          pdf.addImage(imgData, "PNG", x, y, renderWidth, renderHeight);
+          pdf.addImage(imgData, "PNG", x, 30, renderWidth, renderHeight);
 
           pdf.save(`${buildFilename()}.pdf`);
         } catch (error) {
