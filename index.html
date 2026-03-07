@@ -18,10 +18,24 @@
       :root {
         --font-zh:
           "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+        --page-bg: #f7f8fa;
+        --card-bg: #ffffff;
+        --border: #d9dee7;
+        --border-strong: #c8d0dc;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --thead-bg: #eef3f8;
+        --input-bg: #ffffff;
+        --btn-primary: #2563eb;
+        --btn-primary-hover: #1d4ed8;
+        --btn-secondary: #eef2f7;
+        --btn-secondary-text: #1f2937;
+        --danger: #d32f2f;
       }
 
       body {
-        background: #f7f7f7;
+        background: var(--page-bg);
+        color: var(--text);
         font-family: var(--font-zh);
       }
 
@@ -31,11 +45,28 @@
         font-family: var(--font-zh);
       }
 
-      table input {
-        margin: 0;
-        padding: 6px 8px;
-        font-size: 14px;
-        font-family: var(--font-zh);
+      main.container {
+        padding-top: 20px;
+        padding-bottom: 24px;
+      }
+
+      section {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+
+      h2,
+      h4 {
+        color: var(--text);
+      }
+
+      label {
+        color: var(--muted);
+        font-weight: 500;
       }
 
       input,
@@ -45,8 +76,66 @@
         font-family: var(--font-zh);
       }
 
+      input,
+      select,
+      textarea {
+        background: var(--input-bg) !important;
+        color: var(--text) !important;
+        border: 1px solid var(--border-strong) !important;
+        box-shadow: none !important;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: #93c5fd !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+      }
+
+      table {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
       thead {
-        background: #f3f3f3;
+        background: var(--thead-bg);
+      }
+
+      th,
+      td {
+        color: var(--text);
+        border-color: var(--border);
+        vertical-align: middle;
+      }
+
+      table input {
+        margin: 0;
+        padding: 6px 8px;
+        font-size: 14px;
+        font-family: var(--font-zh);
+        min-height: 40px;
+      }
+
+      button {
+        margin: 0;
+      }
+
+      button:not(.secondary):not(.contrast) {
+        background: var(--btn-primary);
+        border-color: var(--btn-primary);
+      }
+
+      button:not(.secondary):not(.contrast):hover {
+        background: var(--btn-primary-hover);
+        border-color: var(--btn-primary-hover);
+      }
+
+      button.secondary {
+        background: var(--btn-secondary);
+        color: var(--btn-secondary-text);
+        border-color: var(--border-strong);
       }
 
       .actions {
@@ -61,16 +150,17 @@
       }
 
       .muted {
-        color: #666;
+        color: var(--muted);
         font-size: 13px;
       }
 
       .preview-wrap {
         margin-top: 24px;
         background: #fff;
-        border: 1px solid #ddd;
+        border: 1px solid var(--border);
         padding: 20px;
         overflow: auto;
+        border-radius: 14px;
       }
 
       #printArea {
@@ -209,9 +299,86 @@
       }
 
       .toggle-red-btn.is-active {
-        background: #d32f2f;
-        border-color: #d32f2f;
+        background: var(--danger);
+        border-color: var(--danger);
         color: #fff;
+      }
+
+      .send-btn {
+        background: #16a34a !important;
+        border-color: #16a34a !important;
+      }
+
+      .send-btn:hover {
+        background: #15803d !important;
+        border-color: #15803d !important;
+      }
+
+      @media (max-width: 768px) {
+        main.container {
+          padding-left: 10px;
+          padding-right: 10px;
+        }
+
+        section {
+          padding: 14px;
+          border-radius: 12px;
+        }
+
+        h2 {
+          font-size: 1.6rem;
+          margin-bottom: 12px;
+        }
+
+        h4 {
+          font-size: 1.05rem;
+          margin-bottom: 10px;
+        }
+
+        table {
+          display: block;
+          overflow-x: auto;
+          white-space: nowrap;
+        }
+
+        th,
+        td {
+          padding: 6px 6px !important;
+        }
+
+        table input {
+          padding: 4px 6px;
+          font-size: 13px;
+          min-height: 34px;
+        }
+
+        .toggle-red-btn,
+        .row-actions button,
+        .actions button {
+          padding: 6px 8px;
+          font-size: 13px;
+        }
+
+        .sheet-company {
+          font-size: 24px;
+        }
+
+        .sheet-address,
+        .sheet-contact {
+          font-size: 16px;
+        }
+
+        .sheet-title {
+          font-size: 22px;
+        }
+
+        .sheet-meta td {
+          font-size: 18px;
+        }
+
+        .preview-wrap {
+          padding: 12px;
+        }
       }
     </style>
   </head>
@@ -296,6 +463,9 @@
       <section class="actions">
         <button type="button" onclick="downloadPDF()">匯出 PDF</button>
         <button type="button" onclick="downloadExcel()">匯出 Excel</button>
+        <button type="button" class="send-btn" onclick="sendEmail()">
+          寄送 Email
+        </button>
         <button type="button" class="secondary" onclick="renderPreview()">
           更新預覽
         </button>
@@ -330,6 +500,8 @@
       ];
 
       const EXCEL_FONT = "Microsoft JhengHei";
+
+      const EMAIL_TO = "sen.jea.tw@gmail.com";
 
       const elements = getElements();
       initialize();
@@ -879,6 +1051,56 @@
           console.error("Excel 匯出失敗：", error);
           alert(`Excel 匯出失敗：${error.message}`);
         }
+      }
+
+      function buildEmailSubject(meta) {
+        return `訂購單-${meta.projectName || "未命名專案"}-${meta.orderDate || ""}`;
+      }
+
+      function buildEmailBody(meta, rows) {
+        const lines = [
+          "您好，",
+          "",
+          "以下為訂購單內容：",
+          "",
+          `公司名稱：${meta.companyName}`,
+          `公司地址：${meta.companyAddress}`,
+          `電話：${meta.companyTel}`,
+          `傳真：${meta.companyFax}`,
+          `客戶名稱：${meta.customerName}`,
+          `專案名稱：${meta.projectName}`,
+          `日期：${formatRocDate(meta.orderDate)}`,
+          "",
+          "項目明細：",
+        ];
+
+        rows.forEach((row) => {
+          const redTag = row.highlightRemark ? " [備註紅字]" : "";
+          lines.push(
+            `${row.no}. 品名：${row.name} / 數量：${row.qty} / 單位：${row.unit} / 備註：${row.remark}${redTag}`,
+          );
+        });
+
+        lines.push("", "此信件由訂購單建立工具產生。");
+
+        return lines.join("\n");
+      }
+
+      function sendEmail() {
+        const rows = collectRows();
+        const meta = readMeta();
+
+        if (!validateBeforeExport(rows, meta)) return;
+
+        const subject = buildEmailSubject(meta);
+        const body = buildEmailBody(meta, rows);
+
+        const mailtoUrl =
+          `mailto:${encodeURIComponent(EMAIL_TO)}` +
+          `?subject=${encodeURIComponent(subject)}` +
+          `&body=${encodeURIComponent(body)}`;
+
+        window.location.href = mailtoUrl;
       }
     </script>
   </body>
