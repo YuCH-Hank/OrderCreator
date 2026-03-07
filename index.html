@@ -91,6 +91,12 @@
         border-color: #93c5fd !important;
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
       }
+      tbody input {
+        padding: 2px 6px !important;
+        height: 30px !important;
+        line-height: 1.2;
+        margin: 0;
+      }
 
       table {
         background: #fff;
@@ -108,14 +114,15 @@
         color: var(--text);
         border-color: var(--border);
         vertical-align: middle;
+        padding: 4px 4px;
       }
 
       table input {
         margin: 0;
-        padding: 6px 8px;
+        padding: 2px 6px;
         font-size: 14px;
         font-family: var(--font-zh);
-        min-height: 40px;
+        min-height: 30px;
       }
 
       button {
@@ -292,10 +299,16 @@
         font-weight: 700;
       }
 
-      .toggle-red-btn {
-        white-space: nowrap;
-        padding: 6px 10px;
-        margin: 0;
+      .toggle-red-btn,
+      .toggle-red-btn,
+      .row-actions button {
+        padding: 4px 6px;
+        font-size: 12px;
+      }
+      .remove-btn {
+        padding: 4px 6px;
+        font-size: 12px;
+        min-height: 30px;
       }
 
       .toggle-red-btn.is-active {
@@ -574,7 +587,7 @@
         const tdAction = document.createElement("td");
         const removeBtn = document.createElement("button");
         removeBtn.type = "button";
-        removeBtn.className = "secondary";
+        removeBtn.className = "secondary remove-btn";
         removeBtn.textContent = "刪除";
         removeBtn.onclick = () => {
           tr.remove();
