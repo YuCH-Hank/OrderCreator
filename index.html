@@ -388,34 +388,6 @@
       <h2>訂購單建立表單</h2>
 
       <section>
-        <h4>抬頭資訊</h4>
-        <div class="grid">
-          <label>
-            公司名稱
-            <input id="companyName" value="勝捷環保工程股份有限公司" />
-          </label>
-
-          <label>
-            公司地址
-            <input
-              id="companyAddress"
-              value="桃園縣新屋鄉清華村新華路1段33號"
-            />
-          </label>
-
-          <label>
-            電話
-            <input id="companyTel" value="(03)4970629  4870348" />
-          </label>
-
-          <label>
-            傳真
-            <input id="companyFax" value="(03)4871079" />
-          </label>
-        </div>
-      </section>
-
-      <section>
         <h4>訂單資訊</h4>
         <div class="grid">
           <label>
@@ -502,6 +474,11 @@
       const EXCEL_FONT = "Microsoft JhengHei";
 
       const EMAIL_TO = "sen.jea.tw@gmail.com";
+
+      const companyName = "勝捷環保工程股份有限公司";
+      const companyAddress = "桃園縣新屋鄉清華村新華路1段33號";
+      const companyTel = "(03)4970629  4870348";
+      const companyFax = "(03)4871079";
 
       const elements = getElements();
       initialize();
@@ -654,10 +631,10 @@
 
       function readMeta() {
         return {
-          companyName: elements.companyName.value.trim(),
-          companyAddress: elements.companyAddress.value.trim(),
-          companyTel: elements.companyTel.value.trim(),
-          companyFax: elements.companyFax.value.trim(),
+          companyName,
+          companyAddress,
+          companyTel,
+          companyFax,
           customerName: elements.customerName.value.trim(),
           projectName: elements.projectName.value.trim(),
           orderDate: elements.orderDate.value,
