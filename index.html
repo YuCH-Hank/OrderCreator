@@ -1,0 +1,885 @@
+﻿<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>訂購單建立工具</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
+    />
+
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+    <style>
+      :root {
+        --font-zh:
+          "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      }
+
+      body {
+        background: #f7f7f7;
+        font-family: var(--font-zh);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: auto;
+        font-family: var(--font-zh);
+      }
+
+      table input {
+        margin: 0;
+        padding: 6px 8px;
+        font-size: 14px;
+        font-family: var(--font-zh);
+      }
+
+      input,
+      button,
+      select,
+      textarea {
+        font-family: var(--font-zh);
+      }
+
+      thead {
+        background: #f3f3f3;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      .row-actions {
+        width: 90px;
+      }
+
+      .muted {
+        color: #666;
+        font-size: 13px;
+      }
+
+      .preview-wrap {
+        margin-top: 24px;
+        background: #fff;
+        border: 1px solid #ddd;
+        padding: 20px;
+        overflow: auto;
+      }
+
+      #printArea {
+        position: fixed;
+        left: -99999px;
+        top: 0;
+        width: 1123px;
+        background: #ffffff;
+        padding: 24px 30px;
+        box-sizing: border-box;
+        font-family: var(--font-zh);
+        color: #000;
+      }
+
+      .sheet {
+        width: 100%;
+        color: #000;
+        font-family: var(--font-zh);
+      }
+
+      .sheet-header {
+        text-align: center;
+        margin-bottom: 6px;
+      }
+
+      .sheet-company {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: 0;
+      }
+
+      .sheet-address {
+        font-size: 18px;
+        margin-top: 2px;
+      }
+
+      .sheet-contact {
+        font-size: 18px;
+        margin-top: 2px;
+      }
+
+      .sheet-title {
+        text-align: center;
+        font-size: 24px;
+        margin-top: 6px;
+        margin-bottom: 12px;
+        font-weight: 700;
+      }
+
+      .sheet-meta {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 14px;
+      }
+
+      .sheet-meta td {
+        padding: 4px 2px;
+        font-size: 20px;
+        vertical-align: middle;
+      }
+
+      .sheet-meta .left {
+        width: 55%;
+      }
+
+      .sheet-meta .right {
+        width: 45%;
+        text-align: right;
+        padding-right: 16px;
+      }
+
+      .sheet-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      .sheet-table th,
+      .sheet-table td {
+        border: 1px solid #000;
+        padding: 6px 8px;
+        font-size: 18px;
+        line-height: 1.4;
+        vertical-align: middle;
+        font-family: var(--font-zh);
+      }
+
+      .sheet-table th {
+        text-align: center;
+        font-weight: 700;
+      }
+
+      .sheet-table td.center {
+        text-align: center;
+      }
+
+      .sheet-table td.left {
+        text-align: left;
+      }
+
+      .sheet-table col.col-no {
+        width: 80px;
+      }
+
+      .sheet-table col.col-name {
+        width: 420px;
+      }
+
+      .sheet-table col.col-qty {
+        width: 90px;
+      }
+
+      .sheet-table col.col-unit {
+        width: 90px;
+      }
+
+      .sheet-table col.col-remark {
+        width: 320px;
+      }
+
+      #previewContent {
+        transform-origin: top left;
+        font-family: var(--font-zh);
+      }
+
+      .danger-red {
+        color: #ff0000;
+        font-weight: 700;
+      }
+
+      .toggle-red-btn {
+        white-space: nowrap;
+        padding: 6px 10px;
+        margin: 0;
+      }
+
+      .toggle-red-btn.is-active {
+        background: #d32f2f;
+        border-color: #d32f2f;
+        color: #fff;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="container">
+      <h2>訂購單建立表單</h2>
+
+      <section>
+        <h4>抬頭資訊</h4>
+        <div class="grid">
+          <label>
+            公司名稱
+            <input id="companyName" value="勝捷環保工程股份有限公司" />
+          </label>
+
+          <label>
+            公司地址
+            <input
+              id="companyAddress"
+              value="桃園縣新屋鄉清華村新華路1段33號"
+            />
+          </label>
+
+          <label>
+            電話
+            <input id="companyTel" value="(03)4970629  4870348" />
+          </label>
+
+          <label>
+            傳真
+            <input id="companyFax" value="(03)4871079" />
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h4>訂單資訊</h4>
+        <div class="grid">
+          <label>
+            客戶名稱
+            <input id="customerName" value="盛達空調企業有限公司" />
+          </label>
+
+          <label>
+            專案名稱
+            <input id="projectName" value="KF2 4F 雷鑽區熱排氣" />
+          </label>
+
+          <label>
+            日期
+            <input id="orderDate" type="date" />
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h4>訂單項目</h4>
+        <p class="muted">空白列不會被匯出，且項次之間不留空行。</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 80px">項次</th>
+              <th>品名</th>
+              <th style="width: 110px">數量</th>
+              <th style="width: 110px">單位</th>
+              <th>備註</th>
+              <th style="width: 110px">紅字</th>
+              <th class="row-actions">操作</th>
+            </tr>
+          </thead>
+
+          <tbody id="tbody"></tbody>
+        </table>
+
+        <div class="actions">
+          <button type="button" onclick="addRow()">新增項目</button>
+        </div>
+      </section>
+
+      <section class="actions">
+        <button type="button" onclick="downloadPDF()">匯出 PDF</button>
+        <button type="button" onclick="downloadExcel()">匯出 Excel</button>
+        <button type="button" class="secondary" onclick="renderPreview()">
+          更新預覽
+        </button>
+      </section>
+
+      <section class="preview-wrap">
+        <h4>預覽</h4>
+        <div id="previewContent"></div>
+      </section>
+    </main>
+
+    <div id="printArea">
+      <div id="printContent"></div>
+    </div>
+
+    <script>
+      const DEFAULT_ROWS = [
+        {
+          name: "∮100mm SUS304# 直板",
+          qty: "10",
+          unit: "只",
+          remark: "明日 115.03.04（三）自取",
+          highlightRemark: false,
+        },
+        {
+          name: "□W600mmxH500mm 方管機械法蘭 另附",
+          qty: "1",
+          unit: "只",
+          remark: "115.03.05 出貨湖口",
+          highlightRemark: false,
+        },
+      ];
+
+      const EXCEL_FONT = "Microsoft JhengHei";
+
+      const elements = getElements();
+      initialize();
+
+      function getElements() {
+        return {
+          companyName: document.getElementById("companyName"),
+          companyAddress: document.getElementById("companyAddress"),
+          companyTel: document.getElementById("companyTel"),
+          companyFax: document.getElementById("companyFax"),
+          customerName: document.getElementById("customerName"),
+          projectName: document.getElementById("projectName"),
+          orderDate: document.getElementById("orderDate"),
+          tbody: document.getElementById("tbody"),
+          printContent: document.getElementById("printContent"),
+          previewContent: document.getElementById("previewContent"),
+        };
+      }
+
+      function initialize() {
+        setCurrentDate();
+        DEFAULT_ROWS.forEach((row) => addRow(row));
+        renderPreview();
+      }
+
+      function setCurrentDate() {
+        elements.orderDate.value = formatDateForInput(new Date());
+      }
+
+      function formatDateForInput(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function createInput({ type = "text", value = "", min = null } = {}) {
+        const input = document.createElement("input");
+        input.type = type;
+        input.value = value;
+        if (min !== null) input.min = min;
+        input.addEventListener("input", debounceRenderPreview);
+        return input;
+      }
+
+      function createToggleButton(isActive) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "secondary toggle-red-btn";
+        button.textContent = isActive ? "已啟用" : "紅字";
+        updateToggleButtonStyle(button, isActive);
+        button.onclick = () => {
+          const tr = button.closest("tr");
+          const nextState = tr.dataset.highlightRemark !== "true";
+          tr.dataset.highlightRemark = String(nextState);
+          updateToggleButtonStyle(button, nextState);
+          renderPreview();
+        };
+        return button;
+      }
+
+      function updateToggleButtonStyle(button, isActive) {
+        button.classList.toggle("is-active", isActive);
+        button.textContent = isActive ? "已啟用" : "紅字";
+      }
+
+      function createRow(index, rowData = {}) {
+        const tr = document.createElement("tr");
+        tr.dataset.highlightRemark = String(Boolean(rowData.highlightRemark));
+
+        const tdIndex = document.createElement("td");
+        tdIndex.textContent = index;
+
+        const tdName = document.createElement("td");
+        tdName.appendChild(createInput({ value: rowData.name || "" }));
+
+        const tdQty = document.createElement("td");
+        tdQty.appendChild(
+          createInput({ type: "number", value: rowData.qty || "1", min: 0 }),
+        );
+
+        const tdUnit = document.createElement("td");
+        tdUnit.appendChild(createInput({ value: rowData.unit || "只" }));
+
+        const tdRemark = document.createElement("td");
+        tdRemark.appendChild(createInput({ value: rowData.remark || "" }));
+
+        const tdHighlight = document.createElement("td");
+        tdHighlight.appendChild(
+          createToggleButton(Boolean(rowData.highlightRemark)),
+        );
+
+        const tdAction = document.createElement("td");
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "secondary";
+        removeBtn.textContent = "刪除";
+        removeBtn.onclick = () => {
+          tr.remove();
+          reindexRows();
+          renderPreview();
+        };
+        tdAction.appendChild(removeBtn);
+
+        tr.append(
+          tdIndex,
+          tdName,
+          tdQty,
+          tdUnit,
+          tdRemark,
+          tdHighlight,
+          tdAction,
+        );
+        return tr;
+      }
+
+      function addRow(rowData = {}) {
+        const rowIndex = elements.tbody.children.length + 1;
+        elements.tbody.appendChild(createRow(rowIndex, rowData));
+        renderPreview();
+      }
+
+      function reindexRows() {
+        Array.from(elements.tbody.querySelectorAll("tr")).forEach(
+          (tr, index) => {
+            tr.children[0].textContent = index + 1;
+          },
+        );
+      }
+
+      function collectRows() {
+        const rows = Array.from(elements.tbody.querySelectorAll("tr")).map(
+          (tr, i) => {
+            const inputs = tr.querySelectorAll("input");
+            return {
+              no: i + 1,
+              name: (inputs[0].value || "").trim(),
+              qty: (inputs[1].value || "").trim(),
+              unit: (inputs[2].value || "").trim(),
+              remark: (inputs[3].value || "").trim(),
+              highlightRemark: tr.dataset.highlightRemark === "true",
+            };
+          },
+        );
+
+        return rows.filter(
+          (row) => row.name || row.qty || row.unit || row.remark,
+        );
+      }
+
+      function readMeta() {
+        return {
+          companyName: elements.companyName.value.trim(),
+          companyAddress: elements.companyAddress.value.trim(),
+          companyTel: elements.companyTel.value.trim(),
+          companyFax: elements.companyFax.value.trim(),
+          customerName: elements.customerName.value.trim(),
+          projectName: elements.projectName.value.trim(),
+          orderDate: elements.orderDate.value,
+        };
+      }
+
+      function sanitizeFilenamePart(text) {
+        return (text || "")
+          .replace(/[\\/:*?"<>|]+/g, "_")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function buildFilename() {
+        const meta = readMeta();
+        const safeProject = sanitizeFilenamePart(meta.projectName || "訂購單");
+        const safeDate = sanitizeFilenamePart(meta.orderDate || "");
+        return `${safeProject}_${safeDate}`.replace(/_+$/g, "");
+      }
+
+      function formatRocDate(isoDate) {
+        if (!isoDate) return "";
+        const [year, month, day] = isoDate.split("-");
+        const rocYear = Number(year) - 1911;
+        return `${rocYear}.${month}.${day}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function validateBeforeExport(rows, meta) {
+        if (!meta.companyName) {
+          alert("請填寫公司名稱");
+          return false;
+        }
+        if (!meta.customerName) {
+          alert("請填寫客戶名稱");
+          return false;
+        }
+        if (!meta.projectName) {
+          alert("請填寫專案名稱");
+          return false;
+        }
+        if (!meta.orderDate) {
+          alert("請填寫日期");
+          return false;
+        }
+        if (!rows.length) {
+          alert("請至少填寫一筆訂單項目");
+          return false;
+        }
+        return true;
+      }
+
+      function buildSheetHtml(rows, meta) {
+        const dateText = formatRocDate(meta.orderDate);
+
+        const rowHtml = rows
+          .map((row) => {
+            const remarkClass =
+              row.highlightRemark && row.remark ? "danger-red" : "";
+            return `
+              <tr>
+                <td class="center">${row.no}</td>
+                <td class="left">${escapeHtml(row.name)}</td>
+                <td class="center">${escapeHtml(row.qty)}</td>
+                <td class="center">${escapeHtml(row.unit)}</td>
+                <td class="left ${remarkClass}">${escapeHtml(row.remark)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="sheet">
+            <div class="sheet-header">
+              <div class="sheet-company">${escapeHtml(meta.companyName)}</div>
+              <div class="sheet-address">${escapeHtml(meta.companyAddress)}</div>
+              <div class="sheet-contact">
+                TEL：${escapeHtml(meta.companyTel)}　
+                FAX：${escapeHtml(meta.companyFax)}
+              </div>
+            </div>
+
+            <div class="sheet-title">訂購單</div>
+
+            <table class="sheet-meta">
+              <tr>
+                <td class="left">${escapeHtml(meta.customerName)}</td>
+                <td class="right"></td>
+              </tr>
+              <tr>
+                <td class="left">${escapeHtml(meta.projectName)}</td>
+                <td class="right">日　　期：${escapeHtml(dateText)}</td>
+              </tr>
+            </table>
+
+            <table class="sheet-table">
+              <colgroup>
+                <col class="col-no" />
+                <col class="col-name" />
+                <col class="col-qty" />
+                <col class="col-unit" />
+                <col class="col-remark" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>項次</th>
+                  <th>品名</th>
+                  <th>數量</th>
+                  <th>單位</th>
+                  <th>備註</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowHtml}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderPreview() {
+        const rows = collectRows();
+        const meta = readMeta();
+        const html = buildSheetHtml(rows, meta);
+
+        elements.printContent.innerHTML = html;
+        elements.previewContent.innerHTML = html;
+
+        const previewSheet = elements.previewContent.querySelector(".sheet");
+        if (previewSheet) {
+          previewSheet.style.width = "1000px";
+          previewSheet.style.margin = "0 auto";
+        }
+      }
+
+      let previewTimer = null;
+      function debounceRenderPreview() {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(renderPreview, 150);
+      }
+
+      [
+        elements.companyName,
+        elements.companyAddress,
+        elements.companyTel,
+        elements.companyFax,
+        elements.customerName,
+        elements.projectName,
+        elements.orderDate,
+      ].forEach((el) => {
+        el.addEventListener("input", debounceRenderPreview);
+        el.addEventListener("change", debounceRenderPreview);
+      });
+
+      async function downloadPDF() {
+        try {
+          const rows = collectRows();
+          const meta = readMeta();
+
+          if (!validateBeforeExport(rows, meta)) return;
+
+          elements.printContent.innerHTML = buildSheetHtml(rows, meta);
+
+          const target = document.getElementById("printArea");
+          const canvas = await html2canvas(target, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+          });
+
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "mm",
+            format: "a4",
+          });
+
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const margin = 8;
+          const maxWidth = pageWidth - margin * 2;
+          const maxHeight = pageHeight - margin * 2;
+
+          const sourceWidth = canvas.width;
+          const sourceHeight = canvas.height;
+          const scaleRatio = Math.min(
+            maxWidth / sourceWidth,
+            maxHeight / sourceHeight,
+          );
+
+          const renderWidth = sourceWidth * scaleRatio;
+          const renderHeight = sourceHeight * scaleRatio;
+          const x = (pageWidth - renderWidth) / 2;
+          const y = (pageHeight - renderHeight) / 2;
+
+          const imgData = canvas.toDataURL("image/png");
+          pdf.addImage(imgData, "PNG", x, y, renderWidth, renderHeight);
+
+          pdf.save(`${buildFilename()}.pdf`);
+        } catch (error) {
+          console.error("PDF 匯出失敗：", error);
+          alert(`PDF 匯出失敗：${error.message}`);
+        }
+      }
+
+      async function downloadExcel() {
+        try {
+          const rows = collectRows();
+          const meta = readMeta();
+
+          if (!validateBeforeExport(rows, meta)) return;
+
+          const workbook = new ExcelJS.Workbook();
+          const sheet = workbook.addWorksheet("訂購單", {
+            views: [{ showGridLines: true }],
+          });
+
+          sheet.columns = [
+            { width: 6 },
+            { width: 12 },
+            { width: 52 },
+            { width: 9 },
+            { width: 9 },
+            { width: 34 },
+            { width: 6 },
+          ];
+
+          const fontBase = { name: EXCEL_FONT, size: 12 };
+          const fontTitle = { name: EXCEL_FONT, size: 16, bold: true };
+          const fontCompany = { name: EXCEL_FONT, size: 18, bold: true };
+
+          const borderThin = {
+            top: { style: "thin" },
+            left: { style: "thin" },
+            bottom: { style: "thin" },
+            right: { style: "thin" },
+          };
+
+          function setCell(addr, value, options = {}) {
+            const cell = sheet.getCell(addr);
+            cell.value = value;
+            cell.font = options.font || fontBase;
+            cell.alignment = options.alignment || { vertical: "middle" };
+            if (options.border) cell.border = options.border;
+            if (options.fill) cell.fill = options.fill;
+            return cell;
+          }
+
+          sheet.mergeCells("B1:F1");
+          setCell("B1", meta.companyName, {
+            font: fontCompany,
+            alignment: { horizontal: "center", vertical: "middle" },
+          });
+
+          sheet.mergeCells("C2:F2");
+          setCell("C2", meta.companyAddress, {
+            font: fontBase,
+            alignment: { horizontal: "center", vertical: "middle" },
+          });
+
+          sheet.mergeCells("B3:F3");
+          setCell("B3", `TEL：${meta.companyTel}    FAX：${meta.companyFax}`, {
+            font: fontBase,
+            alignment: { horizontal: "center", vertical: "middle" },
+          });
+
+          sheet.mergeCells("C4:E4");
+          setCell("C4", "訂購單", {
+            font: fontTitle,
+            alignment: { horizontal: "center", vertical: "middle" },
+          });
+
+          setCell("B5", meta.customerName, {
+            font: fontTitle,
+            alignment: { horizontal: "left", vertical: "middle" },
+          });
+
+          setCell("B6", meta.projectName, {
+            font: fontTitle,
+            alignment: { horizontal: "left", vertical: "middle" },
+          });
+
+          setCell("F6", `日　　期：${formatRocDate(meta.orderDate)}`, {
+            font: fontTitle,
+            alignment: { horizontal: "left", vertical: "middle" },
+          });
+
+          const headers = [
+            { cell: "B8", text: "項次", align: "center" },
+            { cell: "C8", text: "品名", align: "left" },
+            { cell: "D8", text: "數量", align: "center" },
+            { cell: "E8", text: "單位", align: "center" },
+            { cell: "F8", text: "備註", align: "left" },
+          ];
+
+          headers.forEach((item) => {
+            setCell(item.cell, item.text, {
+              font: { name: EXCEL_FONT, size: 12, bold: true },
+              border: borderThin,
+              alignment: {
+                horizontal: item.align,
+                vertical: "middle",
+              },
+            });
+          });
+
+          let rowIndex = 9;
+          rows.forEach((row) => {
+            setCell(`B${rowIndex}`, row.no, {
+              border: borderThin,
+              alignment: { horizontal: "center", vertical: "middle" },
+            });
+
+            setCell(`C${rowIndex}`, row.name, {
+              border: borderThin,
+              alignment: {
+                horizontal: "left",
+                vertical: "middle",
+                wrapText: true,
+              },
+            });
+
+            setCell(
+              `D${rowIndex}`,
+              isFinite(Number(row.qty)) && row.qty !== ""
+                ? Number(row.qty)
+                : row.qty,
+              {
+                border: borderThin,
+                alignment: { horizontal: "center", vertical: "middle" },
+              },
+            );
+
+            setCell(`E${rowIndex}`, row.unit, {
+              border: borderThin,
+              alignment: { horizontal: "center", vertical: "middle" },
+            });
+
+            const remarkCell = setCell(`F${rowIndex}`, row.remark, {
+              border: borderThin,
+              alignment: {
+                horizontal: "left",
+                vertical: "middle",
+                wrapText: true,
+              },
+            });
+
+            if (row.highlightRemark && row.remark) {
+              remarkCell.font = {
+                name: EXCEL_FONT,
+                size: 12,
+                bold: true,
+                color: { argb: "FFFF0000" },
+              };
+            }
+
+            sheet.getRow(rowIndex).height = 26;
+            rowIndex += 1;
+          });
+
+          sheet.getRow(1).height = 30;
+          sheet.getRow(2).height = 22;
+          sheet.getRow(3).height = 22;
+          sheet.getRow(4).height = 24;
+          sheet.getRow(5).height = 24;
+          sheet.getRow(6).height = 24;
+          sheet.getRow(8).height = 24;
+
+          const buffer = await workbook.xlsx.writeBuffer();
+          const blob = new Blob([buffer], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          });
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${buildFilename()}.xlsx`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        } catch (error) {
+          console.error("Excel 匯出失敗：", error);
+          alert(`Excel 匯出失敗：${error.message}`);
+        }
+      }
+    </script>
+  </body>
+</html>
