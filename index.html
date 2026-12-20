@@ -120,20 +120,6 @@
         font-size: 14px;
       }
 
-      th:nth-child(1),
-      td:nth-child(1),
-      th:nth-child(3),
-      td:nth-child(3),
-      th:nth-child(4),
-      td:nth-child(4),
-      th:nth-child(6),
-      td:nth-child(6),
-      th:nth-child(7),
-      td:nth-child(7) {
-        width: 5%;
-        white-space: nowrap;
-      }
-
       table input {
         margin: 0;
         padding: 2px 6px;
@@ -164,13 +150,136 @@
 
       .actions {
         display: flex;
+        align-items: center;
         gap: 10px;
         margin-top: 20px;
         flex-wrap: wrap;
       }
 
-      .row-actions {
-        width: 90px;
+      .sort-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .sort-bar label,
+      .sort-bar input,
+      .sort-bar button {
+        margin: 0;
+        font-size: 15px;
+      }
+
+      .sort-bar input,
+      .sort-bar button {
+        width: auto;
+        height: 38px;
+        padding: 6px 12px;
+      }
+
+      .sort-bar input {
+        flex: 1 1 240px;
+        min-width: 0;
+      }
+
+      .items-scroll {
+        overflow-x: auto;
+      }
+
+      .items-table {
+        min-width: 880px;
+        margin: 0;
+        table-layout: fixed;
+      }
+
+      .items-table th {
+        padding: 8px 4px;
+        background: var(--thead-bg);
+      }
+
+      .items-table input,
+      .items-table button {
+        margin: 0;
+      }
+
+      .items-table button {
+        padding: 4px 7px;
+        font-size: 13px;
+        min-height: 32px;
+        line-height: 1.3;
+      }
+
+      .items-table .drag-handle {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        color: var(--text);
+        background: transparent;
+        border-color: transparent;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .drag-handle::before {
+        content: "";
+        width: 12px;
+        height: 18px;
+        background: radial-gradient(circle, var(--muted) 1.5px, transparent 2px)
+          0 0 / 6px 6px;
+      }
+
+      .drag-handle:active {
+        cursor: grabbing;
+      }
+
+      .items-table .drag-handle:hover,
+      .items-table tr.dragging td {
+        background: #eff6ff;
+      }
+
+      @media (min-width: 769px) {
+        .items-table tr.drop-before td {
+          box-shadow: inset 0 3px var(--btn-primary);
+        }
+
+        .items-table tr.drop-after td {
+          box-shadow: inset 0 -3px var(--btn-primary);
+        }
+      }
+
+      .drawing-controls {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .items-table .thumbnail {
+        padding: 2px;
+        background: #fff;
+        cursor: zoom-in;
+      }
+
+      .thumbnail img {
+        width: 38px;
+        height: 32px;
+        object-fit: contain;
+      }
+
+      #drawingDialog article {
+        max-width: 92vw;
+        margin: 0;
+        text-align: center;
+      }
+
+      #drawingDialog img {
+        display: block;
+        max-height: 72vh;
+        max-width: 100%;
+        margin: 0 auto 12px;
       }
 
       .muted {
@@ -272,6 +381,14 @@
         line-height: 1.4;
         vertical-align: middle;
         font-family: var(--font-zh);
+        overflow-wrap: anywhere;
+      }
+
+      .sheet-table img {
+        display: block;
+        max-width: 100%;
+        max-height: 360px;
+        margin: auto;
       }
 
       .sheet-table th {
@@ -288,28 +405,25 @@
       }
 
       .sheet-table col.col-no {
-        width: 80px;
+        width: 8%;
       }
 
       .sheet-table col.col-name {
-        width: 420px;
+        width: 42%;
       }
 
-      .sheet-table col.col-qty {
-        width: 90px;
-      }
-
+      .sheet-table col.col-qty,
       .sheet-table col.col-unit {
-        width: 90px;
+        width: 9%;
       }
 
       .sheet-table col.col-remark {
-        width: 320px;
+        width: 32%;
       }
 
-      #previewContent {
-        transform-origin: top left;
-        font-family: var(--font-zh);
+      #previewContent .sheet {
+        max-width: 1000px;
+        margin: 0 auto;
       }
 
       .danger-red {
@@ -317,19 +431,7 @@
         font-weight: 700;
       }
 
-      .toggle-red-btn,
-      .toggle-red-btn,
-      .row-actions button {
-        padding: 4px 6px;
-        font-size: 12px;
-      }
-      .remove-btn {
-        padding: 4px 6px;
-        font-size: 12px;
-        min-height: 30px;
-      }
-
-      .toggle-red-btn.is-active {
+      .items-table .toggle-red-btn[aria-pressed="true"] {
         background: var(--danger);
         border-color: var(--danger);
         color: #fff;
@@ -366,45 +468,120 @@
           margin-bottom: 10px;
         }
 
-        table {
+        .sort-bar label {
+          width: 100%;
+        }
+
+        .sort-bar input {
+          flex-basis: 135px;
+          padding: 6px;
+        }
+
+        .items-table,
+        .items-table tbody {
           display: block;
-          overflow-x: auto;
-          white-space: nowrap;
+          min-width: 0;
         }
 
-        th,
-        td {
-          padding: 6px 6px !important;
+        .items-table thead {
+          display: none;
         }
 
-        table input {
+        .items-table tr {
+          display: grid;
+          grid-template-columns: 52px 1fr 1fr 52px;
+          border-block: 3px solid var(--thead-bg);
+          padding: 4px 0;
+        }
+
+        .items-table td {
+          border: 0;
+          min-width: 0;
+        }
+
+        .items-table tr.drop-before {
+          border-top-color: var(--btn-primary);
+        }
+
+        .items-table tr.drop-after {
+          border-bottom-color: var(--btn-primary);
+        }
+
+        .items-table :where(td[data-label]) {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          grid-column: span 2;
+        }
+
+        .items-table td[data-label]::before {
+          content: attr(data-label);
+          flex: 0 0 36px;
+          color: var(--muted);
+        }
+
+        .items-table .name-cell {
+          grid-column: 1 / -1;
+        }
+
+        .items-table .remark-cell {
+          grid-column: span 3;
+        }
+
+        .items-table .drawing-cell {
+          grid-area: 1 / 2 / 2 / 4;
+        }
+
+        .items-table .delete-cell {
+          grid-area: 1 / 4;
+        }
+
+        .items-table .drag-handle {
+          padding-inline: 2px;
+          min-height: 36px;
+        }
+
+        .drawing-controls {
+          flex-wrap: wrap;
+        }
+
+        .items-table input {
+          min-width: 0;
           padding: 4px 6px;
           font-size: 13px;
           min-height: 34px;
         }
 
-        .toggle-red-btn,
-        .row-actions button,
         .actions button {
           padding: 6px 8px;
           font-size: 13px;
         }
 
-        .sheet-company {
-          font-size: 24px;
+        #previewContent .sheet-company {
+          font-size: 20px;
         }
 
-        .sheet-address,
-        .sheet-contact {
-          font-size: 16px;
+        #previewContent .sheet-address,
+        #previewContent .sheet-contact,
+        #previewContent th,
+        #previewContent td {
+          font-size: 13px;
+          padding: 4px 2px;
+          overflow-wrap: anywhere;
         }
 
-        .sheet-title {
-          font-size: 22px;
+        #previewContent col.col-no,
+        #previewContent col.col-qty,
+        #previewContent col.col-unit {
+          width: 11%;
         }
 
-        .sheet-meta td {
-          font-size: 18px;
+        #previewContent col.col-name {
+          width: 37%;
+        }
+
+        #previewContent col.col-remark {
+          width: 30%;
         }
 
         .preview-wrap {
@@ -440,31 +617,45 @@
 
       <section>
         <h4>訂單項目</h4>
-        <p class="muted">空白列不會被匯出，且項次之間不留空行。</p>
+        <form id="sortForm" class="sort-bar">
+          <label for="sortKeywords">品名關鍵字</label>
+          <input id="sortKeywords" placeholder="法蘭、直板、SUS304"
+            aria-describedby="sortHelp" autocomplete="off" />
+          <button type="submit" class="secondary">依關鍵字排序</button>
+        </form>
+        <p class="muted" id="sortHelp">
+          用逗號或頓號分隔，依輸入順序排列，未符合的項目排在最後。也可拖曳左側項次上下移動。
+          <strong id="sortStatus" role="status"></strong>
+        </p>
 
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 80px">項<br>次</th>
-              <th>品<br>名</th>
-              <th style="width: 110px">數量</th>
-              <th style="width: 110px">單位</th>
-              <th>備<br>註</th>
-              <th style="width: 110px"></th>
-              <th class="row-actions"></th>
-            </tr>
-          </thead>
-
-          <tbody id="tbody"></tbody>
-        </table>
+        <div class="items-scroll">
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th style="width: 76px">項次</th>
+                <th>品名</th>
+                <th style="width: 78px">數量</th>
+                <th style="width: 66px">單位</th>
+                <th style="width: 24%">備註</th>
+                <th style="width: 54px">字色</th>
+                <th style="width: 156px">圖面</th>
+                <th style="width: 60px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
 
         <div class="actions">
           <button type="button" onclick="addRow()">新增項目</button>
+          <span class="muted">
+            空白列不會匯出。每項可附一張 PNG、JPG 或 WebP 圖面。
+          </span>
         </div>
       </section>
 
       <section class="actions">
-        <button type="button" onclick="downloadPDF()">匯出 PDF</button>
+        <button type="button" id="exportPDF" onclick="downloadPDF()">匯出 PDF</button>
         <button type="button" onclick="downloadExcel()">匯出 Excel</button>
         <button type="button" class="send-btn" onclick="sendEmail()">
           寄送 Email
@@ -472,6 +663,9 @@
         <button type="button" class="secondary" onclick="renderPreview()">
           更新預覽
         </button>
+        <span id="emailHint" class="muted" hidden>
+          Email 只會標示哪些項次有圖面，請另附匯出的 PDF 或 Excel。
+        </span>
       </section>
 
       <section class="preview-wrap">
@@ -479,6 +673,51 @@
         <div id="previewContent"></div>
       </section>
     </main>
+
+    <template id="itemTemplate">
+      <tr>
+        <td>
+          <button type="button" class="secondary drag-handle"
+            title="拖曳或按 ↑ ↓ 移動項次" aria-keyshortcuts="ArrowUp ArrowDown"></button>
+        </td>
+        <td class="name-cell" data-label="品名">
+          <input name="name" aria-label="品名" />
+        </td>
+        <td data-label="數量">
+          <input name="qty" aria-label="數量" type="number" min="0" value="1" />
+        </td>
+        <td data-label="單位">
+          <input name="unit" aria-label="單位" value="只" />
+        </td>
+        <td class="remark-cell" data-label="備註">
+          <input name="remark" aria-label="備註" />
+        </td>
+        <td>
+          <button type="button" class="secondary toggle-red-btn"
+            aria-label="備註紅字" aria-pressed="false">黑</button>
+        </td>
+        <td class="drawing-cell">
+          <div class="drawing-controls">
+            <input type="file" accept="image/png,image/jpeg,image/webp" hidden />
+            <button type="button" class="secondary thumbnail" title="放大圖面" hidden>
+              <img alt="放大圖面" />
+            </button>
+            <button type="button" class="secondary pick-drawing">加入圖面</button>
+            <button type="button" class="secondary remove-drawing" aria-label="移除圖面" hidden>移除</button>
+          </div>
+        </td>
+        <td class="delete-cell">
+          <button type="button" class="secondary remove-btn">刪除</button>
+        </td>
+      </tr>
+    </template>
+
+    <dialog id="drawingDialog" aria-label="圖面預覽">
+      <article>
+        <img alt="項次圖面" />
+        <button type="button" onclick="this.closest('dialog').close()">關閉</button>
+      </article>
+    </dialog>
 
     <div id="printArea">
       <div id="printContent"></div>
@@ -511,33 +750,34 @@
       const companyTel = "(03)4970629  4870348";
       const companyFax = "(03)4871079";
 
-      const elements = getElements();
-      initialize();
+      const elements = {
+        customerName: document.getElementById("customerName"),
+        projectName: document.getElementById("projectName"),
+        orderDate: document.getElementById("orderDate"),
+        tbody: document.getElementById("tbody"),
+        template: document.getElementById("itemTemplate"),
+        sortKeywords: document.getElementById("sortKeywords"),
+        sortStatus: document.getElementById("sortStatus"),
+        drawingDialog: document.getElementById("drawingDialog"),
+        printContent: document.getElementById("printContent"),
+        previewContent: document.getElementById("previewContent"),
+      };
+      const drawings = new WeakMap();
+      let previewTimer;
 
-      function getElements() {
-        return {
-          companyName: document.getElementById("companyName"),
-          companyAddress: document.getElementById("companyAddress"),
-          companyTel: document.getElementById("companyTel"),
-          companyFax: document.getElementById("companyFax"),
-          customerName: document.getElementById("customerName"),
-          projectName: document.getElementById("projectName"),
-          orderDate: document.getElementById("orderDate"),
-          tbody: document.getElementById("tbody"),
-          printContent: document.getElementById("printContent"),
-          previewContent: document.getElementById("previewContent"),
-        };
-      }
-
-      function initialize() {
-        setCurrentDate();
-        DEFAULT_ROWS.forEach((row) => addRow(row));
-        renderPreview();
-      }
-
-      function setCurrentDate() {
-        elements.orderDate.value = formatDateForInput(new Date());
-      }
+      elements.orderDate.value = formatDateForInput(new Date());
+      DEFAULT_ROWS.forEach(addRow);
+      [
+        elements.customerName,
+        elements.projectName,
+        elements.orderDate,
+        elements.tbody,
+      ].forEach((el) => el.addEventListener("input", debounceRenderPreview));
+      document.getElementById("sortForm").addEventListener("submit", sortByKeywords);
+      elements.sortKeywords.oninput = () => (elements.sortStatus.textContent = "");
+      elements.drawingDialog.onclose = () => {
+        elements.drawingDialog.querySelector("img").removeAttribute("src");
+      };
 
       function formatDateForInput(date) {
         const year = date.getFullYear();
@@ -546,118 +786,255 @@
         return `${year}-${month}-${day}`;
       }
 
-      function createInput({ type = "text", value = "", min = null } = {}) {
-        const input = document.createElement("input");
-        input.type = type;
-        input.value = value;
-        if (min !== null) input.min = min;
-        input.addEventListener("input", debounceRenderPreview);
-        return input;
-      }
-
-      function createToggleButton(isActive) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "secondary toggle-red-btn";
-        button.textContent = isActive ? "紅" : "黑";
-        updateToggleButtonStyle(button, isActive);
-        button.onclick = () => {
-          const tr = button.closest("tr");
-          const nextState = tr.dataset.highlightRemark !== "true";
-          tr.dataset.highlightRemark = String(nextState);
-          updateToggleButtonStyle(button, nextState);
-          renderPreview();
-        };
-        return button;
-      }
-
-      function updateToggleButtonStyle(button, isActive) {
-        button.classList.toggle("is-active", isActive);
-        button.textContent = isActive ? "紅" : "黑";
-      }
-
-      function createRow(index, rowData = {}) {
-        const tr = document.createElement("tr");
-        tr.dataset.highlightRemark = String(Boolean(rowData.highlightRemark));
-
-        const tdIndex = document.createElement("td");
-        tdIndex.textContent = index;
-
-        const tdName = document.createElement("td");
-        tdName.appendChild(createInput({ value: rowData.name || "" }));
-
-        const tdQty = document.createElement("td");
-        tdQty.appendChild(
-          createInput({ type: "number", value: rowData.qty || "1", min: 0 }),
-        );
-
-        const tdUnit = document.createElement("td");
-        tdUnit.appendChild(createInput({ value: rowData.unit || "只" }));
-
-        const tdRemark = document.createElement("td");
-        tdRemark.appendChild(createInput({ value: rowData.remark || "" }));
-
-        const tdHighlight = document.createElement("td");
-        tdHighlight.appendChild(
-          createToggleButton(Boolean(rowData.highlightRemark)),
-        );
-
-        const tdAction = document.createElement("td");
-        const removeBtn = document.createElement("button");
-        removeBtn.type = "button";
-        removeBtn.className = "secondary remove-btn";
-        removeBtn.textContent = "刪除";
-        removeBtn.onclick = () => {
-          tr.remove();
-          reindexRows();
-          renderPreview();
-        };
-        tdAction.appendChild(removeBtn);
-
-        tr.append(
-          tdIndex,
-          tdName,
-          tdQty,
-          tdUnit,
-          tdRemark,
-          tdHighlight,
-          tdAction,
-        );
-        return tr;
-      }
-
       function addRow(rowData = {}) {
-        const rowIndex = elements.tbody.children.length + 1;
-        elements.tbody.appendChild(createRow(rowIndex, rowData));
+        const tr = elements.template.content.firstElementChild.cloneNode(true);
+        for (const input of tr.querySelectorAll("input[name]")) {
+          input.value = rowData[input.name] ?? input.defaultValue;
+        }
+
+        const toggle = tr.querySelector(".toggle-red-btn");
+        function setHighlight(active) {
+          toggle.setAttribute("aria-pressed", String(active));
+          toggle.textContent = active ? "紅" : "黑";
+        }
+        setHighlight(Boolean(rowData.highlightRemark));
+        toggle.onclick = () => {
+          setHighlight(toggle.getAttribute("aria-pressed") !== "true");
+          renderPreview();
+        };
+
+        setupDrawing(tr);
+        const handle = tr.querySelector(".drag-handle");
+        handle.onpointerdown = startDrag;
+        handle.onkeydown = (event) => {
+          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+          event.preventDefault();
+          const up = event.key === "ArrowUp";
+          const target = up ? tr.previousElementSibling : tr.nextElementSibling;
+          if (target) {
+            moveRow(tr, target);
+            handle.focus();
+          }
+        };
+        tr.querySelector(".remove-btn").onclick = () => {
+          tr.remove();
+          refreshRows();
+        };
+
+        elements.tbody.appendChild(tr);
+        refreshRows();
+      }
+
+      function refreshRows() {
+        elements.sortStatus.textContent = "";
+        Array.from(elements.tbody.rows).forEach((tr, index) => {
+          const handle = tr.querySelector(".drag-handle");
+          handle.textContent = index + 1;
+          handle.setAttribute("aria-label", `移動項次 ${index + 1}`);
+        });
         renderPreview();
       }
 
-      function reindexRows() {
-        Array.from(elements.tbody.querySelectorAll("tr")).forEach(
-          (tr, index) => {
-            tr.children[0].textContent = index + 1;
-          },
-        );
+      function collectRows() {
+        const rows = [];
+        for (const tr of elements.tbody.rows) {
+          const row = {
+            no: rows.length + 1,
+            drawing: drawings.get(tr),
+            highlightRemark: tr.querySelector(".toggle-red-btn").getAttribute("aria-pressed") === "true",
+          };
+          let filled = false;
+          for (const input of tr.querySelectorAll("input[name]")) {
+            const value = input.value.trim();
+            row[input.name] = value;
+            if (value && value !== input.defaultValue) filled = true;
+          }
+          // 新增空白項目的預設數量和單位不算內容。
+          if (filled || row.drawing) rows.push(row);
+        }
+        return rows;
       }
 
-      function collectRows() {
-        const rows = Array.from(elements.tbody.querySelectorAll("tr")).map(
-          (tr, i) => {
-            const inputs = tr.querySelectorAll("input");
-            return {
-              no: i + 1,
-              name: (inputs[0].value || "").trim(),
-              qty: (inputs[1].value || "").trim(),
-              unit: (inputs[2].value || "").trim(),
-              remark: (inputs[3].value || "").trim(),
-              highlightRemark: tr.dataset.highlightRemark === "true",
-            };
-          },
-        );
+      function sortByKeywords(event) {
+        event.preventDefault();
+        const normalize = (text) => text.normalize("NFKC").trim().toLowerCase();
+        const keywords = normalize(elements.sortKeywords.value)
+          .split(/[,、;]/)
+          .map((word) => word.trim())
+          .filter(Boolean);
+        if (!keywords.length) {
+          elements.sortStatus.textContent = "請先輸入品名關鍵字。";
+          elements.sortKeywords.focus();
+          return;
+        }
 
-        return rows.filter(
-          (row) => row.name || row.qty || row.unit || row.remark,
-        );
+        // 先符合的關鍵字優先，同一組沿用目前的手動排序。
+        const groups = keywords.map(() => []);
+        const unmatched = [];
+        for (const tr of elements.tbody.rows) {
+          const name = normalize(tr.querySelector('[name="name"]').value);
+          const index = keywords.findIndex((word) => name.includes(word));
+          if (index === -1) unmatched.push(tr);
+          else groups[index].push(tr);
+        }
+        const matched = groups.flat();
+        if (matched.length) {
+          elements.tbody.append(...matched, ...unmatched);
+          refreshRows();
+        }
+        elements.sortStatus.textContent = matched.length
+          ? `已排序，共 ${matched.length} 項符合。`
+          : "沒有符合的品名，順序未變。";
+      }
+
+      function moveRow(tr, target) {
+        if (tr.sectionRowIndex < target.sectionRowIndex) target.after(tr);
+        else target.before(tr);
+        refreshRows();
+      }
+
+      function startDrag(event) {
+        if (event.button !== 0 || !event.isPrimary) return;
+        const handle = event.currentTarget;
+        const tr = handle.closest("tr");
+        const rows = Array.from(elements.tbody.rows);
+        if (rows.length < 2) return;
+
+        const pointerId = event.pointerId;
+        let y = event.clientY;
+        let target = null;
+        let frame;
+        handle.setPointerCapture(pointerId);
+        tr.classList.add("dragging");
+
+        function updateTarget() {
+          const next =
+            rows.find((row) => y < row.getBoundingClientRect().bottom) ||
+            rows[rows.length - 1];
+          if (next === target) return;
+          target?.classList.remove("drop-before", "drop-after");
+          target = next;
+          if (target !== tr) {
+            target.classList.add(
+              tr.sectionRowIndex < target.sectionRowIndex ? "drop-after" : "drop-before",
+            );
+          }
+        }
+
+        function autoScroll() {
+          const edge = 40;
+          const { top, bottom } = elements.tbody.getBoundingClientRect();
+          const up = y < edge && top < edge;
+          const down = y > innerHeight - edge && bottom > innerHeight - edge;
+          if (!up && !down) return;
+
+          const before = window.scrollY;
+          window.scrollBy({ top: up ? -10 : 10, behavior: "instant" });
+          if (window.scrollY === before) return;
+          updateTarget();
+          frame = requestAnimationFrame(autoScroll);
+        }
+
+        function cancelDrag() {
+          cancelAnimationFrame(frame);
+          tr.classList.remove("dragging");
+          target?.classList.remove("drop-before", "drop-after");
+          handle.onpointermove = null;
+          handle.onpointerup = null;
+          handle.onlostpointercapture = null;
+          document.removeEventListener("keydown", onEscape);
+          if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
+        }
+
+        function onEscape(e) {
+          if (e.key === "Escape") cancelDrag();
+        }
+
+        document.addEventListener("keydown", onEscape);
+        handle.onlostpointercapture = cancelDrag;
+        handle.onpointermove = (e) => {
+          if (e.pointerId !== pointerId) return;
+          y = e.clientY;
+          updateTarget();
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(autoScroll);
+        };
+        handle.onpointerup = (e) => {
+          if (e.pointerId !== pointerId) return;
+          cancelDrag();
+          if (target && target !== tr) moveRow(tr, target);
+        };
+      }
+
+      async function readDrawing(file) {
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+          throw new Error("請選擇 PNG、JPG 或 WebP 圖片。");
+        }
+        const image = new Image();
+        image.src = URL.createObjectURL(file);
+        try {
+          await image.decode();
+          // 限制圖面長邊並轉成 Excel 和 PDF 都能使用的格式。
+          const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+          const extension = file.type === "image/jpeg" ? "jpeg" : "png";
+          return {
+            src: canvas.toDataURL(`image/${extension}`, 0.94),
+            extension,
+            width: canvas.width,
+            height: canvas.height,
+          };
+        } catch {
+          throw new Error("無法讀取圖面，請確認圖片可正常開啟。");
+        } finally {
+          URL.revokeObjectURL(image.src);
+        }
+      }
+
+      function setupDrawing(tr) {
+        const input = tr.querySelector('input[type="file"]');
+        const pick = tr.querySelector(".pick-drawing");
+        const thumbnail = tr.querySelector(".thumbnail");
+        const image = thumbnail.querySelector("img");
+        const remove = tr.querySelector(".remove-drawing");
+
+        pick.onclick = () => input.click();
+        input.onchange = async () => {
+          const file = input.files[0];
+          if (!file) return;
+          input.value = "";
+          pick.disabled = remove.disabled = true;
+          pick.setAttribute("aria-busy", "true");
+          try {
+            const drawing = await readDrawing(file);
+            if (!tr.isConnected) return;
+            drawings.set(tr, drawing);
+            image.src = drawing.src;
+            thumbnail.hidden = remove.hidden = false;
+            pick.textContent = "更換";
+            renderPreview();
+          } catch (error) {
+            alert(error.message);
+          } finally {
+            pick.disabled = remove.disabled = false;
+            pick.removeAttribute("aria-busy");
+          }
+        };
+
+        thumbnail.onclick = () => {
+          elements.drawingDialog.querySelector("img").src = image.src;
+          elements.drawingDialog.showModal();
+        };
+        remove.onclick = () => {
+          drawings.delete(tr);
+          image.removeAttribute("src");
+          thumbnail.hidden = remove.hidden = true;
+          pick.textContent = "加入圖面";
+          renderPreview();
+        };
       }
 
       function readMeta() {
@@ -703,6 +1080,10 @@
       }
 
       function validateBeforeExport(rows, meta) {
+        if (elements.tbody.querySelector(".pick-drawing:disabled")) {
+          alert("正在讀取圖面，請稍後再匯出。");
+          return false;
+        }
         if (!meta.companyName) {
           alert("請填寫公司名稱");
           return false;
@@ -733,14 +1114,23 @@
           .map((row) => {
             const remarkClass =
               row.highlightRemark && row.remark ? "danger-red" : "";
+            const drawing = row.drawing
+              ? `<tr>
+                   <td class="center">圖面</td>
+                   <td colspan="4"><img data-item="${row.no}" alt="項次 ${row.no} 圖面" /></td>
+                 </tr>`
+              : "";
             return `
-              <tr>
-                <td class="center">${row.no}</td>
-                <td class="left">${escapeHtml(row.name)}</td>
-                <td class="center">${escapeHtml(row.qty)}</td>
-                <td class="center">${escapeHtml(row.unit)}</td>
-                <td class="left ${remarkClass}">${escapeHtml(row.remark)}</td>
-              </tr>
+              <tbody>
+                <tr>
+                  <td class="center">${row.no}</td>
+                  <td class="left">${escapeHtml(row.name)}</td>
+                  <td class="center">${escapeHtml(row.qty)}</td>
+                  <td class="center">${escapeHtml(row.unit)}</td>
+                  <td class="left ${remarkClass}">${escapeHtml(row.remark)}</td>
+                </tr>
+                ${drawing}
+              </tbody>
             `;
           })
           .join("");
@@ -786,96 +1176,85 @@
                   <th>備註</th>
                 </tr>
               </thead>
-              <tbody>
-                ${rowHtml}
-              </tbody>
+              ${rowHtml}
             </table>
           </div>
         `;
       }
 
-      function renderPreview() {
-        const rows = collectRows();
-        const meta = readMeta();
-        const html = buildSheetHtml(rows, meta);
-
-        elements.printContent.innerHTML = html;
-        elements.previewContent.innerHTML = html;
-
-        const previewSheet = elements.previewContent.querySelector(".sheet");
-        if (previewSheet) {
-          previewSheet.style.width = "1000px";
-          previewSheet.style.margin = "0 auto";
+      function renderSheet(container, rows, meta) {
+        container.innerHTML = buildSheetHtml(rows, meta);
+        for (const img of container.querySelectorAll("img[data-item]")) {
+          img.src = rows[Number(img.dataset.item) - 1].drawing.src;
         }
       }
 
-      let previewTimer = null;
-      function debounceRenderPreview() {
+      function renderPreview() {
+        clearTimeout(previewTimer);
+        const rows = collectRows();
+        renderSheet(elements.previewContent, rows, readMeta());
+        document.getElementById("emailHint").hidden = !rows.some((row) => row.drawing);
+      }
+
+      function debounceRenderPreview(event) {
+        if (event.target.type === "file") return;
+        if (event.target.name === "name") elements.sortStatus.textContent = "";
         clearTimeout(previewTimer);
         previewTimer = setTimeout(renderPreview, 150);
       }
 
-      [
-        elements.companyName,
-        elements.companyAddress,
-        elements.companyTel,
-        elements.companyFax,
-        elements.customerName,
-        elements.projectName,
-        elements.orderDate,
-      ].forEach((el) => {
-        el.addEventListener("input", debounceRenderPreview);
-        el.addEventListener("change", debounceRenderPreview);
-      });
-
       async function downloadPDF() {
+        const rows = collectRows();
+        const meta = readMeta();
+        if (!validateBeforeExport(rows, meta)) return;
+
+        const button = document.getElementById("exportPDF");
+        button.disabled = true;
         try {
-          const rows = collectRows();
-          const meta = readMeta();
-
-          if (!validateBeforeExport(rows, meta)) return;
-
-          elements.printContent.innerHTML = buildSheetHtml(rows, meta);
-
-          const target = document.getElementById("printArea");
-          const canvas = await html2canvas(target, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: "#ffffff",
-          });
-
+          const filename = buildFilename();
           const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({
-            orientation: "portrait",
-            unit: "mm",
-            format: "a4",
-          });
-
+          const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
           const pageWidth = pdf.internal.pageSize.getWidth();
-          const pageHeight = pdf.internal.pageSize.getHeight();
-          const margin = 8;
-          const maxWidth = pageWidth - margin * 2;
-          const maxHeight = pageHeight - margin * 2;
+          const maxWidth = pageWidth - 16;
+          const top = 30;
+          const maxHeight = pdf.internal.pageSize.getHeight() - top - 8;
+          const target = document.getElementById("printArea");
+          renderSheet(elements.printContent, rows, meta);
+          const images = Array.from(target.querySelectorAll("img"));
+          await Promise.all(images.map((img) => img.decode()));
 
-          const sourceWidth = canvas.width;
-          const sourceHeight = canvas.height;
-          const scaleRatio = Math.min(
-            maxWidth / sourceWidth,
-            maxHeight / sourceHeight,
-          );
+          // 每個 tbody 包含一項及其圖面。先量高度，再按整項分頁並保留表頭。
+          const table = target.querySelector(".sheet-table");
+          const groups = Array.from(table.tBodies);
+          const heights = groups.map((group) => group.getBoundingClientRect().height);
+          groups.forEach((group) => group.remove());
+          const available = target.offsetWidth * maxHeight / maxWidth - target.offsetHeight;
+          let index = 0;
+          while (index < groups.length) {
+            if (index > 0) pdf.addPage();
+            let remaining = available;
+            do {
+              table.appendChild(groups[index]);
+              remaining -= heights[index++];
+            } while (index < groups.length && heights[index] <= remaining);
 
-          const renderWidth = sourceWidth * scaleRatio;
-          const renderHeight = sourceHeight * scaleRatio;
-          const x = (pageWidth - renderWidth) / 2;
-          const y = (pageHeight - renderHeight) / 2;
-
-          const imgData = canvas.toDataURL("image/png");
-          pdf.addImage(imgData, "PNG", x, 30, renderWidth, renderHeight);
-
-          pdf.save(`${buildFilename()}.pdf`);
+            const canvas = await html2canvas(target, {
+              scale: 2,
+              backgroundColor: "#ffffff",
+            });
+            const scale = Math.min(maxWidth / canvas.width, maxHeight / canvas.height);
+            const width = canvas.width * scale;
+            const x = (pageWidth - width) / 2;
+            pdf.addImage(canvas, "PNG", x, top, width, canvas.height * scale, undefined, "FAST");
+            Array.from(table.tBodies).forEach((group) => group.remove());
+          }
+          pdf.save(`${filename}.pdf`);
         } catch (error) {
           console.error("PDF 匯出失敗：", error);
           alert(`PDF 匯出失敗：${error.message}`);
+        } finally {
+          elements.printContent.replaceChildren();
+          button.disabled = false;
         }
       }
 
@@ -1032,6 +1411,26 @@
 
             sheet.getRow(rowIndex).height = 26;
             rowIndex += 1;
+            if (row.drawing) {
+              const { src, extension, width, height } = row.drawing;
+              const imageId = workbook.addImage({ base64: src, extension });
+              const scale = Math.min(1, 680 / width, 300 / height);
+              const ext = { width: width * scale, height: height * scale };
+              setCell(`B${rowIndex}`, "圖面", {
+                border: borderThin,
+                alignment: { horizontal: "center", vertical: "middle" },
+              });
+              sheet.mergeCells(`C${rowIndex}:F${rowIndex}`);
+              sheet.getCell(`C${rowIndex}`).border = borderThin;
+              // Excel 列高使用點數，圖片大小使用像素。
+              sheet.getRow(rowIndex).height = Math.max(26, (ext.height + 12) * 0.75);
+              sheet.addImage(imageId, {
+                tl: { col: 2.02, row: rowIndex - 1 + 6 / (ext.height + 12) },
+                ext,
+                editAs: "oneCell",
+              });
+              rowIndex += 1;
+            }
           });
 
           sheet.getRow(1).height = 30;
@@ -1084,8 +1483,9 @@
 
         rows.forEach((row) => {
           const redTag = row.highlightRemark ? " [備註紅字]" : "";
+          const drawingTag = row.drawing ? " [含圖面]" : "";
           lines.push(
-            `${row.no}. 品名：${row.name} / 數量：${row.qty} / 單位：${row.unit} / 備註：${row.remark}${redTag}`,
+            `${row.no}. 品名：${row.name}${drawingTag} / 數量：${row.qty} / 單位：${row.unit} / 備註：${row.remark}${redTag}`,
           );
         });
 
