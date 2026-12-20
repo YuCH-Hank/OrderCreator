@@ -14,7 +14,7 @@
 | 桌面與手機版面 | `.items-table`、`@media (max-width: 768px)` | 手機版使用 CSS Grid 和 `data-label` 顯示欄名 |
 | 品名排序 | `#sortForm`、`sortByKeywords()` | 關鍵字優先順序、同組順序、未命中項目 |
 | 拖曳與鍵盤移動 | `.drag-handle`、`startDrag()`、`moveRow()` | 方向鍵事件在 `addRow()`，捲動與取消在 `startDrag()` |
-| 圖面讀取與操作 | `setupDrawing()`、`readDrawing()`、`#drawingDialog` | 檔案選擇器的 `accept`、格式檢查、縮圖與輸出 |
+| 圖面讀取與操作 | `setupDrawing()`、`readClipboardImage()`、`readDrawing()`、`#drawingDialog` | `DRAWING_TYPES` 統一設定檔案選擇器與剪貼簿接受的格式 |
 | 預覽與 PDF 版面 | `buildSheetHtml()`、`.sheet-table`、`downloadPDF()` | 共用訂購單 HTML，PDF 另做分頁 |
 | Excel 欄位與格式 | `downloadExcel()`、`setCell()`、`EXCEL_FONT` | ExcelJS 在程式內建立活頁簿，`Example.xlsx` 只供參考 |
 | 檔名與日期格式 | `buildFilename()`、`sanitizeFilenamePart()`、`formatRocDate()` | 檔名用西元日期，訂購單內文用民國日期 |
@@ -52,6 +52,7 @@ readMeta() + collectRows()
 
 ### 圖面與匯出
 
+- `setupDrawing()` 將選檔、剪貼簿按鈕和該列的 `paste` 事件交給 `updateDrawing()` 處理。只有點按按鈕才會透過 `readClipboardImage()` 呼叫 `navigator.clipboard.read()`。使用快捷鍵時，直接取用貼上事件中的圖片檔，讓一般文字貼上保留瀏覽器原本的行為。
 - `readDrawing()` 解碼 PNG、JPEG 或 WebP，將長邊限制在 2400 像素以內，等比例產生 JPEG 或 PNG 資料網址。讀取成功後才替換原圖。圖面讀取期間，`validateBeforeExport()` 會暫停匯出與 Email 操作。
 - 預覽和 PDF 共用 `renderSheet()`。每個項目和圖面包在同一個 `<tbody>`，`downloadPDF()` 等圖片解碼後量高度，以整組為單位放入 A4 直式頁面。調整表格結構時要保留這個分組。
 - Excel 以第 8 列為表頭，第 9 列起寫入明細。B 至 F 欄依序為項次、品名、數量、單位、備註。有圖時多占一列，合併 C 至 F 欄放圖。請用 `rowIndex` 追蹤工作表列號，項次無法直接推算圖片位置。
@@ -71,6 +72,8 @@ readMeta() + collectRows()
 | --- | --- |
 | 依序填入「直板 A」「法蘭 B」「直板 C」「其他」，輸入 `法蘭、直板` 排序 | 順序為「法蘭 B」「直板 A」「直板 C」「其他」 |
 | 為「直板 C」加圖及紅字備註，拖到第一列，再用 ↓ 移動一列 | 圖面、字色和文字始終跟著「直板 C」，編號即時更新 |
+| 用剪貼簿按鈕加入截圖，再到另一列的品名欄貼圖與貼文字 | 圖片只更新目標列，文字照常填入欄位 |
+| 剪貼簿只有文字或瀏覽器拒絕讀取時，按已有圖面的「貼上」 | 顯示操作提示並保留原圖，仍可使用快捷鍵或選檔 |
 | 插入空白列，另加一列只附圖面 | 預覽與匯出略過空白列，保留只有圖面的列，編號連續 |
 | 加入足以跨頁的圖面，匯出 PDF 與 Excel | PDF 每頁有表頭，圖面與項目同頁。Excel 圖面在正確項目下方，下一筆資料未被遮住 |
 | 在手機寬度拖曳，再移除或更換圖面 | 可操作把手與圖面按鈕，預覽同步更新 |

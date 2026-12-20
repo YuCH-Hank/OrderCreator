@@ -254,6 +254,7 @@
       .drawing-controls {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 4px;
       }
 
@@ -541,10 +542,6 @@
           min-height: 36px;
         }
 
-        .drawing-controls {
-          flex-wrap: wrap;
-        }
-
         .items-table input {
           min-width: 0;
           padding: 4px 6px;
@@ -638,7 +635,7 @@
                 <th style="width: 66px">單位</th>
                 <th style="width: 24%">備註</th>
                 <th style="width: 54px">字色</th>
-                <th style="width: 156px">圖面</th>
+                <th style="width: 198px">圖面</th>
                 <th style="width: 60px">操作</th>
               </tr>
             </thead>
@@ -649,7 +646,7 @@
         <div class="actions">
           <button type="button" onclick="addRow()">新增項目</button>
           <span class="muted">
-            空白列不會匯出。每項可附一張 PNG、JPG 或 WebP 圖面。
+            空白列不會匯出。每項可附一張 PNG、JPG 或 WebP 圖面，也可在該列按 Ctrl+V 或 ⌘V 貼圖。
           </span>
         </div>
       </section>
@@ -698,11 +695,13 @@
         </td>
         <td class="drawing-cell">
           <div class="drawing-controls">
-            <input type="file" accept="image/png,image/jpeg,image/webp" hidden />
+            <input type="file" hidden />
             <button type="button" class="secondary thumbnail" title="放大圖面" hidden>
               <img alt="放大圖面" />
             </button>
             <button type="button" class="secondary pick-drawing">加入圖面</button>
+            <button type="button" class="secondary paste-drawing"
+              title="從剪貼簿貼上圖面" aria-label="從剪貼簿貼上圖面">從剪貼簿貼上</button>
             <button type="button" class="secondary remove-drawing" aria-label="移除圖面" hidden>移除</button>
           </div>
         </td>
@@ -762,6 +761,7 @@
         printContent: document.getElementById("printContent"),
         previewContent: document.getElementById("previewContent"),
       };
+      const DRAWING_TYPES = ["image/png", "image/jpeg", "image/webp"];
       const drawings = new WeakMap();
       let previewTimer;
 
@@ -966,8 +966,21 @@
         };
       }
 
+      async function readClipboardImage() {
+        try {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const type = item.types.find((type) => DRAWING_TYPES.includes(type));
+            if (type) return await item.getType(type);
+          }
+        } catch {
+          throw new Error("無法直接讀取剪貼簿。請在該列按 Ctrl+V 或 ⌘V 貼圖，或選擇圖片檔。");
+        }
+        throw new Error("剪貼簿中沒有可用的圖片。請先複製圖片或擷取螢幕畫面。");
+      }
+
       async function readDrawing(file) {
-        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+        if (!DRAWING_TYPES.includes(file.type)) {
           throw new Error("請選擇 PNG、JPG 或 WebP 圖片。");
         }
         const image = new Image();
@@ -997,32 +1010,54 @@
       function setupDrawing(tr) {
         const input = tr.querySelector('input[type="file"]');
         const pick = tr.querySelector(".pick-drawing");
+        const paste = tr.querySelector(".paste-drawing");
         const thumbnail = tr.querySelector(".thumbnail");
         const image = thumbnail.querySelector("img");
         const remove = tr.querySelector(".remove-drawing");
 
+        input.accept = DRAWING_TYPES.join(",");
         pick.onclick = () => input.click();
-        input.onchange = async () => {
+        input.onchange = () => {
           const file = input.files[0];
-          if (!file) return;
           input.value = "";
-          pick.disabled = remove.disabled = true;
-          pick.setAttribute("aria-busy", "true");
+          if (file) updateDrawing(pick, () => file);
+        };
+        paste.onclick = () => updateDrawing(paste, readClipboardImage);
+        tr.addEventListener("paste", (event) => {
+          const file = Array.from(event.clipboardData?.files || []).find(
+            (file) => DRAWING_TYPES.includes(file.type),
+          );
+          if (!file) return;
+          event.preventDefault();
+          updateDrawing(paste, () => file);
+        });
+
+        async function updateDrawing(button, getFile) {
+          if (pick.disabled) return;
+          const hadFocus = document.activeElement === button;
+          pick.disabled = paste.disabled = remove.disabled = true;
+          button.setAttribute("aria-busy", "true");
           try {
+            const file = await getFile();
+            if (!tr.isConnected) return;
             const drawing = await readDrawing(file);
             if (!tr.isConnected) return;
             drawings.set(tr, drawing);
             image.src = drawing.src;
             thumbnail.hidden = remove.hidden = false;
             pick.textContent = "更換";
+            paste.textContent = "貼上";
             renderPreview();
           } catch (error) {
-            alert(error.message);
+            if (tr.isConnected) alert(error.message);
           } finally {
-            pick.disabled = remove.disabled = false;
-            pick.removeAttribute("aria-busy");
+            pick.disabled = paste.disabled = remove.disabled = false;
+            button.removeAttribute("aria-busy");
+            if (hadFocus && document.activeElement === document.body) {
+              button.focus({ preventScroll: true });
+            }
           }
-        };
+        }
 
         thumbnail.onclick = () => {
           elements.drawingDialog.querySelector("img").src = image.src;
@@ -1033,6 +1068,7 @@
           image.removeAttribute("src");
           thumbnail.hidden = remove.hidden = true;
           pick.textContent = "加入圖面";
+          paste.textContent = "從剪貼簿貼上";
           renderPreview();
         };
       }
