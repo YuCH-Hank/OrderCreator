@@ -270,6 +270,27 @@
         object-fit: contain;
       }
 
+      .pdf-scale:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 4px 0;
+        font-size: 13px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pdf-scale button {
+        padding: 2px;
+        min-width: 30px;
+        font-size: 16px;
+      }
+
+      .pdf-scale .reset-scale {
+        min-width: 48px;
+        font-size: 13px;
+      }
+
       #drawingDialog article {
         max-width: 92vw;
         margin: 0;
@@ -388,7 +409,7 @@
       .sheet-table img {
         display: block;
         max-width: 100%;
-        max-height: 360px;
+        height: auto;
         margin: auto;
       }
 
@@ -616,7 +637,7 @@
         <h4>訂單項目</h4>
         <form id="sortForm" class="sort-bar">
           <label for="sortKeywords">品名關鍵字</label>
-          <input id="sortKeywords" placeholder="法蘭、直板、SUS304"
+          <input id="sortKeywords" value="直管、法蘭" placeholder="直管、法蘭"
             aria-describedby="sortHelp" autocomplete="off" />
           <button type="submit" class="secondary">依關鍵字排序</button>
         </form>
@@ -704,6 +725,12 @@
               title="從剪貼簿貼上圖面" aria-label="從剪貼簿貼上圖面">從剪貼簿貼上</button>
             <button type="button" class="secondary remove-drawing" aria-label="移除圖面" hidden>移除</button>
           </div>
+          <div class="pdf-scale" role="group" aria-label="PDF 圖面縮放" hidden>
+            <span>PDF</span>
+            <button type="button" class="secondary zoom-out" aria-label="縮小 PDF 圖面">−</button>
+            <button type="button" class="secondary reset-scale" title="還原為 100%" aria-live="polite">100%</button>
+            <button type="button" class="secondary zoom-in" aria-label="放大 PDF 圖面">＋</button>
+          </div>
         </td>
         <td class="delete-cell">
           <button type="button" class="secondary remove-btn">刪除</button>
@@ -725,7 +752,7 @@
     <script>
       const DEFAULT_ROWS = [
         {
-          name: "∮100mm SUS304# 直板",
+          name: "∮100mm SUS304# 直管",
           qty: "10",
           unit: "只",
           remark: "明日 115.03.04（三）自取",
@@ -999,6 +1026,7 @@
             extension,
             width: canvas.width,
             height: canvas.height,
+            pdfScale: 100,
           };
         } catch {
           throw new Error("無法讀取圖面，請確認圖片可正常開啟。");
@@ -1014,6 +1042,23 @@
         const thumbnail = tr.querySelector(".thumbnail");
         const image = thumbnail.querySelector("img");
         const remove = tr.querySelector(".remove-drawing");
+        const scaleControls = tr.querySelector(".pdf-scale");
+        const zoomOut = tr.querySelector(".zoom-out");
+        const zoomIn = tr.querySelector(".zoom-in");
+        const resetScale = tr.querySelector(".reset-scale");
+
+        function setScale(percent) {
+          const drawing = drawings.get(tr);
+          drawing.pdfScale = Math.max(25, Math.min(200, percent));
+          resetScale.textContent = `${drawing.pdfScale}%`;
+          zoomOut.disabled = drawing.pdfScale === 25;
+          zoomIn.disabled = drawing.pdfScale === 200;
+          renderPreview();
+        }
+
+        zoomOut.onclick = () => setScale(drawings.get(tr).pdfScale - 25);
+        zoomIn.onclick = () => setScale(drawings.get(tr).pdfScale + 25);
+        resetScale.onclick = () => setScale(100);
 
         input.accept = DRAWING_TYPES.join(",");
         pick.onclick = () => input.click();
@@ -1044,10 +1089,10 @@
             if (!tr.isConnected) return;
             drawings.set(tr, drawing);
             image.src = drawing.src;
-            thumbnail.hidden = remove.hidden = false;
+            thumbnail.hidden = remove.hidden = scaleControls.hidden = false;
             pick.textContent = "更換";
             paste.textContent = "貼上";
-            renderPreview();
+            setScale(drawing.pdfScale);
           } catch (error) {
             if (tr.isConnected) alert(error.message);
           } finally {
@@ -1066,7 +1111,7 @@
         remove.onclick = () => {
           drawings.delete(tr);
           image.removeAttribute("src");
-          thumbnail.hidden = remove.hidden = true;
+          thumbnail.hidden = remove.hidden = scaleControls.hidden = true;
           pick.textContent = "加入圖面";
           paste.textContent = "從剪貼簿貼上";
           renderPreview();
@@ -1221,7 +1266,11 @@
       function renderSheet(container, rows, meta) {
         container.innerHTML = buildSheetHtml(rows, meta);
         for (const img of container.querySelectorAll("img[data-item]")) {
-          img.src = rows[Number(img.dataset.item) - 1].drawing.src;
+          const drawing = rows[Number(img.dataset.item) - 1].drawing;
+          // 以圖面欄寬的一半、4:3 的範圍為 100%，放大到 200% 也能完整顯示。
+          const baseWidth = Math.min(50, 37.5 * drawing.width / drawing.height);
+          img.style.width = `${baseWidth * drawing.pdfScale / 100}%`;
+          img.src = drawing.src;
         }
       }
 
